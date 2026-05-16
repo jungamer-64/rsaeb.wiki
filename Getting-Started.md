@@ -9,14 +9,14 @@ on [docs.rs](https://docs.rs/rsaeb).
 
 ```toml
 [dependencies]
-rsaeb = "0.6"
+rsaeb = "0.7"
 ```
 
 `rsaeb` is a `no_std + alloc` library. A normal `std` binary can use it without
 special setup. A `no_std` host must provide an allocator before using APIs that
-allocate parsed programs, runtime input, run results, canonical rule source, or
-trace snapshots. Constructing `ProgramSource` itself only labels borrowed host
-bytes or text.
+allocate parsed programs, runtime input, run results, canonical rule source,
+explicit view materialization, or trace snapshots. Constructing
+`ProgramSource` itself only labels borrowed host bytes or text.
 
 ## Run A Program
 

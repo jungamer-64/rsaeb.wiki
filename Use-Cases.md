@@ -32,9 +32,15 @@ Primary types:
 - `execution::AppliedExecution`
 - `execution::StableExecution`
 - `execution::ReturnedExecution`
+- `execution::ExecutionStepError`
+- `trace::RuntimeStateView`
 
 Good fit for debuggers, visualizers, teaching tools, and hosts that need to
 pause or inspect after every committed rewrite.
+
+Failed step attempts preserve the uncommitted running execution, so hosts can
+inspect the state, adjust limits with `RunningExecution::with_limits`, retry, or
+drop the execution intentionally.
 
 ## Trace Without Owning Event Bytes
 

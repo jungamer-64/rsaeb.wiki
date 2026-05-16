@@ -39,7 +39,8 @@ errors as separate public domains. The library core does not perform filesystem,
 process, argument, environment, stdout, stderr, or lossy display work; those
 belong in the host application.
 
-The crate is `no_std + alloc`: borrowed source labels and borrowed trace views
-avoid allocation, while parsed programs, validated runtime input, final outputs,
-canonical rule source, and trace snapshots allocate explicitly and report
-allocation failures structurally.
+The crate is `no_std + alloc`: borrowed source labels, borrowed runtime-state
+views, borrowed payload views, and borrowed trace events avoid allocation, while
+parsed programs, validated runtime input, final outputs, canonical rule source,
+explicit view materialization, and trace snapshots allocate explicitly and
+report allocation failures structurally.

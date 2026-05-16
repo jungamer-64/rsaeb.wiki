@@ -27,6 +27,8 @@ Program source and runtime input are separate domains.
   whitespace are handled.
 - Runtime input is ASCII data and may contain bytes that executable program
   payloads cannot construct or match directly.
+- Running, applied, and stable stepwise executions expose borrowed
+  `RuntimeStateView` values for observation.
 - Stable output uses `RuntimeStateSnapshot`.
 - `(return)` output uses `ReturnOutput`.
 
@@ -48,6 +50,10 @@ Trace snapshot materialization is bounded separately by
 Step-limit errors occur only when another rule would still apply after the
 configured number of completed steps. A run may finish successfully exactly at
 the step limit.
+
+A failed step returns `ExecutionStepError` with the uncommitted
+`RunningExecution`. Hosts can inspect that execution, replace limits with
+`RunningExecution::with_limits`, retry, or discard it explicitly.
 
 ## Tracing Boundary
 
