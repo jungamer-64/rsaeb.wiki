@@ -49,8 +49,8 @@ Primary types:
 - `trace::RuntimeStateView`
 - `error::TracedRunError`
 
-This is the allocation-free tracing layer. Copy bytes explicitly only when the
-host truly needs to retain them.
+This tracing layer does not materialize owned event snapshots. Copy bytes
+explicitly only when the host truly needs to retain them.
 
 ## Retain Trace Event Bytes
 
