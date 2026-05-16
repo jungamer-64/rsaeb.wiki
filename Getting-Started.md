@@ -29,11 +29,12 @@ The normal flow is:
 ```rust
 use rsaeb::limits::{
     DEFAULT_MAX_INPUT_LEN, DEFAULT_MAX_RETURN_LEN, DEFAULT_MAX_STATE_LEN, DEFAULT_MAX_STEPS,
+    DEFAULT_PARSE_LIMITS,
 };
 use rsaeb::{Program, ProgramSource, RunLimits, RunOutcome, RuntimeInput};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let program = Program::parse(ProgramSource::from_str("a=b"))?;
+    let program = Program::parse(ProgramSource::from_text("a=b"), DEFAULT_PARSE_LIMITS)?;
     let input = RuntimeInput::validate(b"a", DEFAULT_MAX_INPUT_LEN)?;
     let limits = RunLimits::new(DEFAULT_MAX_STEPS, DEFAULT_MAX_STATE_LEN, DEFAULT_MAX_RETURN_LEN);
     let result = program.run(&input, limits)?;
