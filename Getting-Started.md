@@ -1,0 +1,56 @@
+# Getting Started
+
+This page is a short path to a first successful run. The full project overview
+and complete language reference live in the
+[README](https://github.com/jungamer-64/rsaeb#readme). Exact API details live
+on [docs.rs](https://docs.rs/rsaeb).
+
+## Add The Crate
+
+```toml
+[dependencies]
+rsaeb = "0.5"
+```
+
+`rsaeb` is a `no_std + alloc` library. A normal `std` binary can use it without
+special setup. A `no_std` host must provide an allocator before using APIs that
+allocate parsed programs, runtime input, run results, or trace snapshots.
+
+## Run A Program
+
+The normal flow is:
+
+1. Load source bytes in the host application.
+2. Construct `ProgramSource`.
+3. Parse source with `Program::parse`.
+4. Validate input bytes with `RuntimeInput::validate`.
+5. Run with explicit `RunLimits`.
+
+```rust
+use rsaeb::limits::{
+    DEFAULT_MAX_INPUT_LEN, DEFAULT_MAX_RETURN_LEN, DEFAULT_MAX_STATE_LEN, DEFAULT_MAX_STEPS,
+};
+use rsaeb::{Program, ProgramSource, RunLimits, RunOutcome, RuntimeInput};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let program = Program::parse(ProgramSource::from_str("a=b"))?;
+    let input = RuntimeInput::validate(b"a", DEFAULT_MAX_INPUT_LEN)?;
+    let limits = RunLimits::new(DEFAULT_MAX_STEPS, DEFAULT_MAX_STATE_LEN, DEFAULT_MAX_RETURN_LEN);
+    let result = program.run(&input, limits)?;
+
+    assert!(matches!(
+        result.outcome(),
+        RunOutcome::Stable(output) if output.as_bytes() == b"b"
+    ));
+
+    Ok(())
+}
+```
+
+## Next Reads
+
+- Use [Use Cases](Use-Cases) to pick the right execution, tracing, or inspection
+  API.
+- Use [Language Notes](Language-Notes) for syntax rules and byte-domain traps.
+- Use [Runtime Boundaries](Runtime-Boundaries) before embedding the interpreter
+  in a CLI, service, debugger, visualizer, or `no_std` host.

@@ -1,0 +1,72 @@
+# Runtime Boundaries
+
+`rsaeb` is an interpreter core. It deliberately keeps host concerns outside the
+library and models interpreter concerns as typed public domains.
+
+## Outside The Core
+
+The library does not own:
+
+- filesystem reads or writes
+- process execution
+- command-line parsing
+- environment access
+- stdout or stderr
+- lossy display formatting
+
+Load source and input bytes in the host application, then pass those bytes into
+`ProgramSource` and `RuntimeInput`.
+
+## Byte Domains
+
+Program source and runtime input are separate domains.
+
+- Program source is compact printable ASCII syntax after comments and
+  whitespace are handled.
+- Runtime input is ASCII data and may contain bytes that executable program
+  payloads cannot construct or match directly.
+- Stable output uses `RuntimeStateSnapshot`.
+- `(return)` output uses `ReturnOutput`.
+
+This split keeps external input shape from becoming internal program payload
+shape.
+
+## Limits
+
+Use `RunLimits` for each execution. It carries:
+
+- `StepLimit`
+- `RuntimeStateByteLimit`
+- `ReturnByteLimit`
+
+Runtime input validation is bounded separately by `RuntimeInputByteLimit`.
+Trace snapshot materialization is bounded separately by
+`TraceSnapshotByteLimit`.
+
+Step-limit errors occur only when another rule would still apply after the
+configured number of completed steps. A run may finish successfully exactly at
+the step limit.
+
+## Tracing Boundary
+
+Borrowed tracing observes execution without materializing owned event bytes.
+Snapshot tracing converts borrowed events into owned event values under explicit
+snapshot limits.
+
+Use borrowed tracing when diagnostics can be consumed immediately. Use snapshot
+tracing when a host must retain event bytes after the callback returns.
+
+## Error Domains
+
+Errors stay split by boundary:
+
+- source parsing: `ParseError`
+- runtime input validation: `RuntimeInputError`
+- runtime execution: `RunError`
+- configured execution budgets: `LimitError`
+- trace snapshot materialization: `TraceSnapshotError`
+- fallible trace sinks: `TracedRunError` or `FallibleTraceSnapshotRunError`
+
+The split is intentional: hosts can decide whether parse, input, runtime,
+allocation, limit, snapshot, and callback failures need different recovery
+paths.

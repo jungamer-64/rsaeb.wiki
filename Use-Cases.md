@@ -1,0 +1,102 @@
+# Use Cases
+
+This page maps common tasks to the public API surface. For exact signatures,
+trait bounds, and error variants, use the
+[API reference](https://docs.rs/rsaeb).
+
+## Run To Completion
+
+Use `Program::run` when the host wants one final result.
+
+Primary types:
+
+- `ProgramSource`
+- `Program`
+- `RuntimeInput`
+- `RunLimits`
+- `RunResult`
+- `RunOutcome`
+
+Good fit for batch evaluation, tests, puzzle checking, and small embedded
+interpreters that do not need intermediate states.
+
+## Step One Rewrite At A Time
+
+Use `Program::start_execution` when the host needs control after each applied
+rule.
+
+Primary types:
+
+- `execution::RunningExecution`
+- `execution::ExecutionTransition`
+- `execution::AppliedExecution`
+- `execution::StableExecution`
+- `execution::ReturnedExecution`
+
+Good fit for debuggers, visualizers, teaching tools, and hosts that need to
+pause or inspect after every committed rewrite.
+
+## Trace Without Owning Event Bytes
+
+Use `Program::run_with_borrowed_trace` or
+`Program::try_run_with_borrowed_trace` when the trace sink only needs event
+bytes during the callback.
+
+Primary types:
+
+- `trace::BorrowedTraceEvent`
+- `trace::BorrowedTraceEffect`
+- `trace::RuntimeStateView`
+- `error::TracedRunError`
+
+This is the allocation-free tracing layer. Copy bytes explicitly only when the
+host truly needs to retain them.
+
+## Retain Trace Event Bytes
+
+Use `Program::run_with_trace_snapshots` or
+`Program::try_run_with_trace_snapshots` when the host needs owned trace events.
+
+Primary types:
+
+- `limits::TraceSnapshotLimits`
+- `limits::TraceSnapshotByteLimit`
+- `trace::TraceSnapshotEvent`
+- `trace::TraceSnapshotEffect`
+- `error::TraceSnapshotRunError`
+- `error::FallibleTraceSnapshotRunError`
+
+Snapshot limits are separate from runtime limits because trace materialization
+is outside interpreter execution.
+
+## Inspect Parsed Rules
+
+Use `Program::rules` when the host needs structured rule data without retaining
+a second source string.
+
+Primary types:
+
+- `inspect::RuleView`
+- `inspect::RuleActionView`
+- `inspect::PayloadView`
+- `inspect::RuleRepeat`
+- `inspect::RuleAnchor`
+
+Use `RuleView::canonical_source` when a host needs a compact source form derived
+from the parsed rule structure.
+
+## Handle Errors By Domain
+
+Use `rsaeb::error` when callers need structured error handling.
+
+Common public error domains:
+
+- `ParseError` for source parsing.
+- `RuntimeInputError` for input validation.
+- `RunError` for runtime execution.
+- `LimitError` for configured execution budgets.
+- `TraceSnapshotError` for trace snapshot materialization.
+- `AebError` as a parse/input/run umbrella.
+
+Filesystem and process errors are intentionally outside this library. Handle
+them before constructing `ProgramSource` or validating `RuntimeInput`.
