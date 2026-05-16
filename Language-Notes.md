@@ -22,7 +22,7 @@ Line parsing is byte-oriented:
 6. Left and right sides are parsed as compact rule syntax.
 
 Comments may contain arbitrary non-ASCII or non-UTF-8 bytes when source is
-created with `ProgramSource::from_bytes`.
+explicitly created with `ProgramSource::from_bytes`.
 
 ## Reserved Program Syntax
 
@@ -36,7 +36,8 @@ Program payloads cannot contain whitespace, reserved syntax bytes, non-ASCII
 bytes, or ASCII control bytes.
 
 Runtime input is different: input must be ASCII, but it may contain whitespace,
-control bytes, and reserved syntax bytes. Ordinary rewrite rules preserve those
+control bytes, and reserved syntax bytes. Runtime input crosses its boundary
+through `RuntimeInput::validate`. Ordinary rewrite rules preserve those
 runtime-only bytes but cannot match, create, or delete them directly.
 
 ## Left Side

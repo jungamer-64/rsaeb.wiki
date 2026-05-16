@@ -15,7 +15,9 @@ The library does not own:
 - lossy display formatting
 
 Load source and input bytes in the host application, then pass those bytes into
-`ProgramSource` and `RuntimeInput`.
+`ProgramSource::from_text`, `ProgramSource::from_bytes`, and
+`RuntimeInput::validate`. The source boundary is explicit; callers should not
+rely on implicit conversions.
 
 ## Byte Domains
 
@@ -55,6 +57,9 @@ snapshot limits.
 
 Use borrowed tracing when diagnostics can be consumed immediately. Use snapshot
 tracing when a host must retain event bytes after the callback returns.
+Likewise, `RuntimeStateView`, `PayloadView`, and borrowed trace events expose
+iterators over materialized bytes without allocation; `to_vec`,
+`canonical_source`, and trace snapshots are explicit allocation boundaries.
 
 ## Error Domains
 

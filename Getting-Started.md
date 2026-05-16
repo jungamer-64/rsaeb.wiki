@@ -14,14 +14,16 @@ rsaeb = "0.6"
 
 `rsaeb` is a `no_std + alloc` library. A normal `std` binary can use it without
 special setup. A `no_std` host must provide an allocator before using APIs that
-allocate parsed programs, runtime input, run results, or trace snapshots.
+allocate parsed programs, runtime input, run results, canonical rule source, or
+trace snapshots. Constructing `ProgramSource` itself only labels borrowed host
+bytes or text.
 
 ## Run A Program
 
 The normal flow is:
 
 1. Load source bytes in the host application.
-2. Construct `ProgramSource`.
+2. Construct `ProgramSource` with `from_text` or `from_bytes`.
 3. Parse source with `Program::parse`.
 4. Validate input bytes with `RuntimeInput::validate`.
 5. Run with explicit `RunLimits`.

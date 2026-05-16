@@ -83,7 +83,8 @@ Primary types:
 - `inspect::RuleAnchor`
 
 Use `RuleView::canonical_source` when a host needs a compact source form derived
-from the parsed rule structure.
+from the parsed rule structure. That call materializes owned bytes explicitly;
+borrowed rule and payload views do not allocate by themselves.
 
 ## Handle Errors By Domain
 
@@ -99,4 +100,5 @@ Common public error domains:
 - `AebError` as a parse/input/run umbrella.
 
 Filesystem and process errors are intentionally outside this library. Handle
-them before constructing `ProgramSource` or validating `RuntimeInput`.
+them before constructing `ProgramSource::from_text`,
+`ProgramSource::from_bytes`, or validating `RuntimeInput`.
