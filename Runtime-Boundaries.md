@@ -51,9 +51,9 @@ Step-limit errors occur only when another rule would still apply after the
 configured number of completed steps. A run may finish successfully exactly at
 the step limit.
 
-A failed step returns `ExecutionStepError` with the uncommitted
-`RunningExecution`. Hosts can inspect that execution, replace limits with
-`RunningExecution::with_limits`, retry, or discard it explicitly.
+A failed step returns `RunStepError` with the uncommitted `RunSession`. Hosts
+can inspect that session, replace limits with `RunSession::with_limits`, retry,
+or discard it explicitly.
 
 ## Tracing Boundary
 
@@ -75,6 +75,8 @@ Errors stay split by boundary:
 - runtime input validation: `RuntimeInputError`
 - runtime execution: `RunError`
 - configured execution budgets: `LimitError`
+- explicit allocation boundaries: `AllocationError`, `AllocationContext`, and
+  `RequestedCapacity`
 - trace snapshot materialization: `TraceSnapshotError`
 - fallible trace sinks: `TracedRunError` or `FallibleTraceSnapshotRunError`
 

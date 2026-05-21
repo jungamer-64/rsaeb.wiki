@@ -22,25 +22,24 @@ interpreters that do not need intermediate states.
 
 ## Step One Rewrite At A Time
 
-Use `Program::start_execution` when the host needs control after each applied
-rule.
+Use `Program::start_run` when the host needs control after each applied rule.
 
 Primary types:
 
-- `execution::RunningExecution`
-- `execution::ExecutionTransition`
-- `execution::AppliedExecution`
-- `execution::StableExecution`
-- `execution::ReturnedExecution`
-- `execution::ExecutionStepError`
+- `execution::RunSession`
+- `execution::StepTransition`
+- `execution::AppliedStep`
+- `execution::StableRun`
+- `execution::ReturnedRun`
+- `execution::RunStepError`
 - `trace::RuntimeStateView`
 
 Good fit for debuggers, visualizers, teaching tools, and hosts that need to
 pause or inspect after every committed rewrite.
 
-Failed step attempts preserve the uncommitted running execution, so hosts can
-inspect the state, adjust limits with `RunningExecution::with_limits`, retry, or
-drop the execution intentionally.
+Failed step attempts preserve the uncommitted run session, so hosts can inspect
+the state, adjust limits with `RunSession::with_limits`, retry, or drop the
+session intentionally.
 
 ## Trace Without Owning Event Bytes
 
@@ -102,6 +101,9 @@ Common public error domains:
 - `RuntimeInputError` for input validation.
 - `RunError` for runtime execution.
 - `LimitError` for configured execution budgets.
+- `AllocationError` with `AllocationContext` and `RequestedCapacity` for
+  explicit view, canonical-source, output, and snapshot materialization
+  allocation failures.
 - `TraceSnapshotError` for trace snapshot materialization.
 - `AebError` as a parse/input/run umbrella.
 
