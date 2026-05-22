@@ -12,6 +12,7 @@ Primary types:
 
 - `ProgramSource`
 - `Program`
+- `RuntimeInputSource`
 - `RuntimeInput`
 - `RunLimits`
 - `RunResult`
@@ -31,20 +32,19 @@ Primary types:
 - `execution::AppliedStep`
 - `execution::StableRun`
 - `execution::ReturnedRun`
-- `execution::RunStepError`
+- `execution::FailedRun`
 - `trace::RuntimeStateView`
 
 Good fit for debuggers, visualizers, teaching tools, and hosts that need to
 pause or inspect after every committed rewrite.
 
-Failed step attempts preserve the uncommitted run session, so hosts can inspect
-the state, adjust limits with `RunSession::with_limits`, retry, or drop the
-session intentionally.
+Failed step attempts preserve the uncommitted state in `FailedRun`, so hosts
+can inspect the state and then drop the failed run into its runtime error. A
+failed run is terminal; it is not a retryable session.
 
 ## Trace Without Owning Event Bytes
 
-Use `Program::run_with_borrowed_trace` or
-`Program::try_run_with_borrowed_trace` when the trace sink only needs event
+Use `Program::run_with_borrowed_trace` when the trace sink only needs event
 bytes during the callback.
 
 Primary types:
@@ -59,8 +59,7 @@ explicitly only when the host truly needs to retain them.
 
 ## Retain Trace Event Bytes
 
-Use `Program::run_with_trace_snapshots` or
-`Program::try_run_with_trace_snapshots` when the host needs owned trace events.
+Use `Program::run_with_trace_snapshots` when the host needs owned trace events.
 
 Primary types:
 
@@ -69,7 +68,6 @@ Primary types:
 - `trace::TraceSnapshotEvent`
 - `trace::TraceSnapshotEffect`
 - `error::TraceSnapshotRunError`
-- `error::FallibleTraceSnapshotRunError`
 
 Snapshot limits are separate from runtime limits because trace materialization
 is outside interpreter execution.
@@ -105,8 +103,7 @@ Common public error domains:
   explicit view, canonical-source, output, and snapshot materialization
   allocation failures.
 - `TraceSnapshotError` for trace snapshot materialization.
-- `AebError` as a parse/input/run umbrella.
 
 Filesystem and process errors are intentionally outside this library. Handle
 them before constructing `ProgramSource::from_text`,
-`ProgramSource::from_bytes`, or validating `RuntimeInput`.
+`ProgramSource::from_bytes`, or `RuntimeInputSource::from_bytes`.

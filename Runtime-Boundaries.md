@@ -16,8 +16,9 @@ The library does not own:
 
 Load source and input bytes in the host application, then pass those bytes into
 `ProgramSource::from_text`, `ProgramSource::from_bytes`, and
-`RuntimeInput::validate`. The source boundary is explicit; callers should not
-rely on implicit conversions.
+`RuntimeInputSource::from_bytes` before `RuntimeInput::validate`. The source
+and input boundaries are explicit; callers should not rely on implicit
+conversions.
 
 ## Byte Domains
 
@@ -51,9 +52,9 @@ Step-limit errors occur only when another rule would still apply after the
 configured number of completed steps. A run may finish successfully exactly at
 the step limit.
 
-A failed step returns `RunStepError` with the uncommitted `RunSession`. Hosts
-can inspect that session, replace limits with `RunSession::with_limits`, retry,
-or discard it explicitly.
+A failed step returns `StepTransition::Failed(FailedRun)`. Hosts can inspect
+the uncommitted state through that terminal value, then discard it into the
+runtime error. Failed runs do not expose a retryable session.
 
 ## Tracing Boundary
 
@@ -64,8 +65,8 @@ snapshot limits.
 Use borrowed tracing when diagnostics can be consumed immediately. Use snapshot
 tracing when a host must retain event bytes after the callback returns.
 Likewise, `RuntimeStateView`, `PayloadView`, and borrowed trace events expose
-iterators over materialized bytes without allocation; `to_vec`,
-`canonical_source`, and trace snapshots are explicit allocation boundaries.
+borrowed views without allocation; `materialize`, `canonical_source`, and trace
+snapshots are explicit allocation boundaries.
 
 ## Error Domains
 
@@ -78,7 +79,7 @@ Errors stay split by boundary:
 - explicit allocation boundaries: `AllocationError`, `AllocationContext`, and
   `RequestedCapacity`
 - trace snapshot materialization: `TraceSnapshotError`
-- fallible trace sinks: `TracedRunError` or `FallibleTraceSnapshotRunError`
+- fallible trace sinks: `TracedRunError` or `TraceSnapshotRunError`
 
 The split is intentional: hosts can decide whether parse, input, runtime,
 allocation, limit, snapshot, and callback failures need different recovery

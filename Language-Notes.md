@@ -37,8 +37,9 @@ bytes, or ASCII control bytes.
 
 Runtime input is different: input must be ASCII, but it may contain whitespace,
 control bytes, and reserved syntax bytes. Runtime input crosses its boundary
-through `RuntimeInput::validate`. Ordinary rewrite rules preserve those
-runtime-only bytes but cannot match, create, or delete them directly.
+through `RuntimeInputSource::from_bytes` and `RuntimeInput::validate`.
+Ordinary rewrite rules preserve those runtime-only bytes but cannot match,
+create, or delete them directly.
 
 ## Left Side
 

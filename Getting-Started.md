@@ -25,25 +25,26 @@ The normal flow is:
 1. Load source bytes in the host application.
 2. Construct `ProgramSource` with `from_text` or `from_bytes`.
 3. Parse source with `Program::parse`.
-4. Validate input bytes with `RuntimeInput::validate`.
-5. Run with explicit `RunLimits`.
+4. Label input bytes with `RuntimeInputSource::from_bytes`.
+5. Validate those bytes with `RuntimeInput::validate`.
+6. Consume the validated input with explicit `RunLimits`.
 
 ```rust
 use rsaeb::limits::{
     DEFAULT_MAX_INPUT_LEN, DEFAULT_MAX_RETURN_LEN, DEFAULT_MAX_STATE_LEN, DEFAULT_MAX_STEPS,
     DEFAULT_PARSE_LIMITS,
 };
-use rsaeb::{Program, ProgramSource, RunLimits, RunOutcome, RuntimeInput};
+use rsaeb::{Program, ProgramSource, RunLimits, RunOutcome, RuntimeInput, RuntimeInputSource};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let program = Program::parse(ProgramSource::from_text("a=b"), DEFAULT_PARSE_LIMITS)?;
-    let input = RuntimeInput::validate(b"a", DEFAULT_MAX_INPUT_LEN)?;
+    let input = RuntimeInput::validate(RuntimeInputSource::from_bytes(b"a"), DEFAULT_MAX_INPUT_LEN)?;
     let limits = RunLimits::new(DEFAULT_MAX_STEPS, DEFAULT_MAX_STATE_LEN, DEFAULT_MAX_RETURN_LEN);
-    let result = program.run(&input, limits)?;
+    let result = program.run(input, limits)?;
 
     assert!(matches!(
         result.outcome(),
-        RunOutcome::Stable(output) if output.as_bytes() == b"b"
+        RunOutcome::Stable(output) if output.as_slice() == b"b"
     ));
 
     Ok(())
