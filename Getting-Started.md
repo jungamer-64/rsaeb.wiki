@@ -9,7 +9,7 @@ on [docs.rs](https://docs.rs/rsaeb).
 
 ```toml
 [dependencies]
-rsaeb = "0.7"
+rsaeb = "0.8"
 ```
 
 `rsaeb` is a `no_std + alloc` library. A normal `std` binary can use it without
