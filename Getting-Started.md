@@ -29,6 +29,7 @@ The normal flow is:
 5. Validate those bytes with `RuntimeInput::validate`.
 6. Admit the validated input with `RunSeed::admit` and explicit
    `ExecutionLimits`.
+7. Execute with `Program::run`, `Program::start_run`, or `Program::into_run`.
 
 ```rust
 use rsaeb::limits::{

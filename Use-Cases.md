@@ -25,9 +25,10 @@ interpreters that do not need intermediate states.
 
 ## Step One Rewrite At A Time
 
-Use `Program::into_run` when the host needs control after each applied rule.
-This consumes the parsed `Program`; the public stepwise session has one owned
-program lifecycle rather than a parallel borrowed cursor API.
+Use `Program::start_run` when the host needs control after each applied rule
+while keeping the parsed `Program` reusable. Use `Program::into_run` when the
+session itself must own the parsed program, such as when it crosses a `'static`
+task boundary.
 
 Primary types:
 
@@ -38,14 +39,22 @@ Primary types:
 - `execution::StableRun`
 - `execution::ReturnedRun`
 - `execution::FailedRun`
+- `execution::OwnedRunSession`
+- `execution::OwnedStepTransition`
+- `execution::OwnedAppliedStep`
+- `execution::OwnedStableRun`
+- `execution::OwnedReturnedRun`
+- `execution::OwnedFailedRun`
 - `trace::RuntimeStateView`
 
 Good fit for debuggers, visualizers, teaching tools, and hosts that need to
 pause or inspect after every committed rewrite.
 
-Failed step attempts preserve the uncommitted state in `FailedRun`, so hosts
-can inspect the state and then drop the failed run into its runtime error. A
-failed run is terminal; it is not a retryable session.
+Failed borrowed step attempts preserve the uncommitted state in `FailedRun`, so
+hosts can inspect the state and then drop the failed run into its runtime
+error. Failed owned step attempts preserve the same diagnostics in
+`OwnedFailedRun`, and can split the runtime error from the uncommitted owned
+session when the host needs to recover ownership of the parsed program.
 
 ## Trace Without Owning Event Bytes
 

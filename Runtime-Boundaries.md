@@ -55,9 +55,15 @@ Step-limit errors occur only when another rule would still apply after the
 configured number of completed steps. A run may finish successfully exactly at
 the step limit.
 
-A failed step returns `StepTransition::Failed(FailedRun)`. Hosts can inspect
-the uncommitted state through that terminal value, then discard it into the
-runtime error. Failed runs do not expose a retryable session.
+Borrowed stepwise execution starts with `Program::start_run` and returns
+`StepTransition` values. A failed borrowed step returns
+`StepTransition::Failed(FailedRun)`: hosts can inspect the uncommitted state,
+then discard the failed run into the runtime error.
+
+Owned stepwise execution starts with `Program::into_run` and returns
+`OwnedStepTransition` values. Owned terminal states can return the parsed
+program to the host; `OwnedFailedRun` can also split into the runtime error and
+the uncommitted owned session when ownership recovery matters.
 
 ## Tracing Boundary
 
