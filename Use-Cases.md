@@ -14,7 +14,9 @@ Primary types:
 - `Program`
 - `RuntimeInputSource`
 - `RuntimeInput`
-- `RunLimits`
+- `RuntimeInputLimits`
+- `RunSeed`
+- `ExecutionLimits`
 - `RunResult`
 - `RunOutcome`
 
@@ -23,10 +25,13 @@ interpreters that do not need intermediate states.
 
 ## Step One Rewrite At A Time
 
-Use `Program::start_run` when the host needs control after each applied rule.
+Use `Program::into_run` when the host needs control after each applied rule.
+This consumes the parsed `Program`; the public stepwise session has one owned
+program lifecycle rather than a parallel borrowed cursor API.
 
 Primary types:
 
+- `input::RunSeed`
 - `execution::RunSession`
 - `execution::StepTransition`
 - `execution::AppliedStep`
@@ -63,7 +68,6 @@ Use `Program::run_with_trace_snapshots` when the host needs owned trace events.
 
 Primary types:
 
-- `limits::TraceSnapshotLimits`
 - `limits::TraceSnapshotByteLimit`
 - `trace::TraceSnapshotEvent`
 - `trace::TraceSnapshotEffect`

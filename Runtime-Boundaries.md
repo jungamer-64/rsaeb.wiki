@@ -38,15 +38,18 @@ shape.
 
 ## Limits
 
-Use `RunLimits` for each execution. It carries:
+Use `RuntimeInputLimits` to validate raw runtime input before owned
+classification starts. Then use `RunSeed::admit` to tie one validated
+`RuntimeInput` to `ExecutionLimits`.
+
+`ExecutionLimits` carries:
 
 - `StepLimit`
 - `RuntimeStateByteLimit`
 - `ReturnByteLimit`
 
-Runtime input validation is bounded separately by `RuntimeInputByteLimit`.
-Trace snapshot materialization is bounded separately by
-`TraceSnapshotByteLimit`.
+`RuntimeInputLimits` carries `RuntimeInputByteLimit`. Trace snapshot
+materialization is bounded separately by `TraceSnapshotByteLimit`.
 
 Step-limit errors occur only when another rule would still apply after the
 configured number of completed steps. A run may finish successfully exactly at

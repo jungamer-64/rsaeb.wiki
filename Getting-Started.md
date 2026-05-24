@@ -9,7 +9,7 @@ on [docs.rs](https://docs.rs/rsaeb).
 
 ```toml
 [dependencies]
-rsaeb = "0.8"
+rsaeb = "0.9"
 ```
 
 `rsaeb` is a `no_std + alloc` library. A normal `std` binary can use it without
@@ -27,20 +27,29 @@ The normal flow is:
 3. Parse source with `Program::parse`.
 4. Label input bytes with `RuntimeInputSource::from_bytes`.
 5. Validate those bytes with `RuntimeInput::validate`.
-6. Consume the validated input with explicit `RunLimits`.
+6. Admit the validated input with `RunSeed::admit` and explicit
+   `ExecutionLimits`.
 
 ```rust
 use rsaeb::limits::{
-    DEFAULT_MAX_INPUT_LEN, DEFAULT_MAX_RETURN_LEN, DEFAULT_MAX_STATE_LEN, DEFAULT_MAX_STEPS,
-    DEFAULT_PARSE_LIMITS,
+    DEFAULT_MAX_INPUT_LEN, DEFAULT_MAX_RETURN_LEN, DEFAULT_MAX_STATE_LEN,
+    DEFAULT_MAX_STEPS, DEFAULT_PARSE_LIMITS, ExecutionLimits, RuntimeInputLimits,
 };
-use rsaeb::{Program, ProgramSource, RunLimits, RunOutcome, RuntimeInput, RuntimeInputSource};
+use rsaeb::input::{RunSeed, RuntimeInput, RuntimeInputSource};
+use rsaeb::program::{Program, RunOutcome};
+use rsaeb::source::ProgramSource;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let program = Program::parse(ProgramSource::from_text("a=b"), DEFAULT_PARSE_LIMITS)?;
-    let input = RuntimeInput::validate(RuntimeInputSource::from_bytes(b"a"), DEFAULT_MAX_INPUT_LEN)?;
-    let limits = RunLimits::new(DEFAULT_MAX_STEPS, DEFAULT_MAX_STATE_LEN, DEFAULT_MAX_RETURN_LEN);
-    let result = program.run(input, limits)?;
+    let input_limits = RuntimeInputLimits::new(DEFAULT_MAX_INPUT_LEN);
+    let execution_limits = ExecutionLimits::new(
+        DEFAULT_MAX_STEPS,
+        DEFAULT_MAX_STATE_LEN,
+        DEFAULT_MAX_RETURN_LEN,
+    );
+    let input = RuntimeInput::validate(RuntimeInputSource::from_bytes(b"a"), input_limits)?;
+    let seed = RunSeed::admit(input, execution_limits)?;
+    let result = program.run(seed)?;
 
     assert!(matches!(
         result.outcome(),
