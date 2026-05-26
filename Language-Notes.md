@@ -1,7 +1,7 @@
 # Language Notes
 
 This page is a compact reminder of the A=B surface accepted by `rsaeb`. The
-README remains the full language reference.
+README remains the package-level language reference.
 
 ## Program Lines
 

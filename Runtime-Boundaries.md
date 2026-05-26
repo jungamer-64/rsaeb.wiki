@@ -16,9 +16,8 @@ The library does not own:
 
 Load source and input bytes in the host application, then pass those bytes into
 `ProgramSource::from_text`, `ProgramSource::from_bytes`, and
-`RuntimeInputSource::from_bytes` before `RuntimeInput::validate`. The source
-and input boundaries are explicit; callers should not rely on implicit
-conversions.
+`RuntimeInputSource::from_bytes` before validation or parsing. Callers should
+not rely on implicit conversions across those boundaries.
 
 ## Byte Domains
 
@@ -30,8 +29,8 @@ Program source and runtime input are separate domains.
   payloads cannot construct or match directly.
 - Running, applied, and stable stepwise executions expose borrowed
   `RuntimeStateView` values for observation.
-- Stable output uses `RuntimeStateSnapshot`.
-- `(return)` output uses `ReturnOutput`.
+- Stable output uses a runtime-state snapshot.
+- `(return)` output uses the separate return-output domain.
 
 This split keeps external input shape from becoming internal program payload
 shape.
@@ -48,22 +47,25 @@ classification starts. Then use `RunSeed::admit` to tie one validated
 - `RuntimeStateByteLimit`
 - `ReturnByteLimit`
 
-`RuntimeInputLimits` carries `RuntimeInputByteLimit`. Trace snapshot
-materialization is bounded separately by `TraceSnapshotByteLimit`.
+Rule-attempt execution adds `RuleAttemptSeed` and `RuleAttemptLimit` so
+debugger-style rule-line attempts are counted separately from committed steps.
+Trace snapshot materialization is bounded separately by
+`TraceSnapshotByteLimit`.
 
 Step-limit errors occur only when another rule would still apply after the
 configured number of completed steps. A run may finish successfully exactly at
 the step limit.
 
-Borrowed stepwise execution starts with `Program::start_run` and returns
-`StepTransition` values. A failed borrowed step returns
-`StepTransition::Failed(FailedRun)`: hosts can inspect the uncommitted state,
-then discard the failed run into the runtime error.
+## Stepwise Boundaries
 
-Owned stepwise execution starts with `Program::into_run` and returns
-`OwnedStepTransition` values. Owned terminal states can return the parsed
-program to the host; `OwnedFailedRun` can also split into the runtime error and
-the uncommitted owned session when ownership recovery matters.
+Borrowed stepwise execution starts with `Program::start_run` and returns
+`BorrowedStepTransition` values. Owned stepwise execution starts with
+`Program::into_run` and returns `OwnedStepTransition` values.
+
+Borrowed transitions keep the parsed `Program` outside the session. Owned
+transitions carry the parsed program with the session and expose explicit
+ownership recovery at terminal points. Failed transitions are terminal in both
+modes; recovering ownership does not recover a retryable execution.
 
 ## Tracing Boundary
 
@@ -81,15 +83,17 @@ snapshots are explicit allocation boundaries.
 
 Errors stay split by boundary:
 
-- source parsing: `ParseError`
+- source parsing: `ParseError` and `ParseLimitError`
 - runtime input validation: `RuntimeInputError`
+- run admission: `RunAdmissionError`
 - runtime execution: `RunError`
-- configured execution budgets: `LimitError`
+- runtime budgets: `RuntimeStateLimitError`, `ReturnOutputLimitError`,
+  `StepLimitError`, and `RuleAttemptLimitError`
 - explicit allocation boundaries: `AllocationError`, `AllocationContext`, and
   `RequestedCapacity`
 - trace snapshot materialization: `TraceSnapshotError`
 - fallible trace sinks: `TracedRunError` or `TraceSnapshotRunError`
 
-The split is intentional: hosts can decide whether parse, input, runtime,
-allocation, limit, snapshot, and callback failures need different recovery
+The split is intentional: hosts can decide whether parse, input, admission,
+runtime, allocation, snapshot, and callback failures need different recovery
 paths.

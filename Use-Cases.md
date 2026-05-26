@@ -1,67 +1,66 @@
 # Use Cases
 
-This page maps common tasks to the public API surface. For exact signatures,
-trait bounds, and error variants, use the
+This page maps common tasks to the public API area to read next. For exact
+signatures, lifetimes, variants, and examples, use the
 [API reference](https://docs.rs/rsaeb).
 
 ## Run To Completion
 
-Use `Program::run` when the host wants one final result.
+Use `Program::run` when the host wants one final result from one admitted input.
 
-Primary types:
+Primary API areas:
 
-- `ProgramSource`
-- `Program`
-- `RuntimeInputSource`
-- `RuntimeInput`
-- `RuntimeInputLimits`
-- `RunSeed`
-- `ExecutionLimits`
-- `RunResult`
-- `RunOutcome`
+- `source::ProgramSource`
+- `program::Program`
+- `input::{RuntimeInputSource, RuntimeInput, RunSeed}`
+- `limits::{RuntimeInputLimits, ExecutionLimits}`
+- `program::{RunResult, RunOutcome}`
 
-Good fit for batch evaluation, tests, puzzle checking, and small embedded
+Good fit for batch evaluation, tests, puzzle checking, and embedded
 interpreters that do not need intermediate states.
 
 ## Step One Rewrite At A Time
 
-Use `Program::start_run` when the host needs control after each applied rule
-while keeping the parsed `Program` reusable. Use `Program::into_run` when the
-session itself must own the parsed program, such as when it crosses a `'static`
-task boundary.
+Use `Program::start_run` when the host needs control after each committed rule
+application while keeping the parsed `Program` reusable. Use `Program::into_run`
+when the session itself must own the parsed program, such as when it crosses a
+`'static` task boundary.
 
-Primary types:
+Primary API areas:
 
-- `input::RunSeed`
-- `execution::RunSession`
-- `execution::StepTransition`
-- `execution::AppliedStep`
-- `execution::StableRun`
-- `execution::ReturnedRun`
-- `execution::FailedRun`
-- `execution::OwnedRunSession`
-- `execution::OwnedStepTransition`
-- `execution::OwnedAppliedStep`
-- `execution::OwnedStableRun`
-- `execution::OwnedReturnedRun`
-- `execution::OwnedFailedRun`
-- `trace::RuntimeStateView`
+- borrowed stepwise execution: `execution::BorrowedRunSession` and
+  `execution::BorrowedStepTransition`
+- owned stepwise execution: `execution::OwnedRunSession` and
+  `execution::OwnedStepTransition`
+- state observation: `trace::RuntimeStateView`
 
 Good fit for debuggers, visualizers, teaching tools, and hosts that need to
-pause or inspect after every committed rewrite.
+pause or inspect after every committed rewrite. Failed transitions are terminal;
+they preserve diagnostics and uncommitted state for observation, but they do not
+continue the failed execution.
 
-Failed borrowed step attempts preserve the uncommitted state in `FailedRun`, so
-hosts can inspect the state and then drop the failed run into its runtime
-error. Failed owned step attempts preserve the same diagnostics in
-`OwnedFailedRun`, and can split the runtime error from the uncommitted owned
-session when the host needs to recover ownership of the parsed program.
+## Observe Rule Attempts
+
+Use `Program::start_rule_attempt_run` or `Program::into_rule_attempt_run` when a
+host needs debugger-style visibility into every executable rule line, including
+misses.
+
+Primary API areas:
+
+- `execution::RuleAttemptSeed`
+- `limits::{RuleAttemptLimit, RuleAttemptCount}`
+- `execution::{BorrowedRuleAttemptTransition, OwnedRuleAttemptTransition}`
+- `execution::{RuleMiss, RuleMissReason, RuleAttemptStableReason}`
+
+Rule-attempt execution has its own attempt budget. Misses do not consume the
+ordinary committed-step budget.
 
 ## Trace Without Owning Event Bytes
 
 Use `Program::run_with_borrowed_trace` when the trace sink only needs event
 bytes during the callback.
 
-Primary types:
+Primary API areas:
 
 - `trace::BorrowedTraceEvent`
 - `trace::BorrowedTraceEffect`
@@ -75,7 +74,7 @@ explicitly only when the host truly needs to retain them.
 
 Use `Program::run_with_trace_snapshots` when the host needs owned trace events.
 
-Primary types:
+Primary API areas:
 
 - `limits::TraceSnapshotByteLimit`
 - `trace::TraceSnapshotEvent`
@@ -90,33 +89,33 @@ is outside interpreter execution.
 Use `Program::rules` when the host needs structured rule data without retaining
 a second source string.
 
-Primary types:
+Primary API areas:
 
 - `inspect::RuleView`
-- `inspect::RuleActionView`
+- `inspect::RuleAction`
 - `inspect::PayloadView`
-- `inspect::RuleRepeat`
-- `inspect::RuleAnchor`
+- `inspect::{RuleRepeat, RuleAnchor}`
 
-Use `RuleView::canonical_source` when a host needs a compact source form derived
-from the parsed rule structure. That call materializes owned bytes explicitly;
+Use `RuleView::canonical_source` when a host needs compact source derived from
+the parsed rule structure. That call materializes owned bytes explicitly;
 borrowed rule and payload views do not allocate by themselves.
 
 ## Handle Errors By Domain
 
-Use `rsaeb::error` when callers need structured error handling.
+Use `rsaeb::error` when callers need structured recovery paths.
 
 Common public error domains:
 
-- `ParseError` for source parsing.
+- `ParseError` and `ParseLimitError` for source parsing.
 - `RuntimeInputError` for input validation.
-- `RunError` for runtime execution.
-- `LimitError` for configured execution budgets.
+- `RunAdmissionError` for admitting validated input under execution limits.
+- `RunError` for run-to-completion execution.
+- `RuntimeStateLimitError`, `ReturnOutputLimitError`, `StepLimitError`, and
+  `RuleAttemptLimitError` for configured runtime budgets.
 - `AllocationError` with `AllocationContext` and `RequestedCapacity` for
-  explicit view, canonical-source, output, and snapshot materialization
-  allocation failures.
-- `TraceSnapshotError` for trace snapshot materialization.
+  explicit allocation boundaries.
+- `TraceSnapshotError`, `TracedRunError`, and `TraceSnapshotRunError` for trace
+  materialization or fallible trace sinks.
 
 Filesystem and process errors are intentionally outside this library. Handle
-them before constructing `ProgramSource::from_text`,
-`ProgramSource::from_bytes`, or `RuntimeInputSource::from_bytes`.
+them before constructing `ProgramSource` or `RuntimeInputSource`.
