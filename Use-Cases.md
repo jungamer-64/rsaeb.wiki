@@ -57,48 +57,62 @@ ordinary committed-step budget.
 
 ## Trace Without Owning Event Bytes
 
-Use `Program::run_with_borrowed_trace` when the trace sink only needs event
-bytes during the callback.
+Use `ExecutableProgram::trace(admitted, BorrowedTrace::new(callback))` when the
+trace sink only needs event bytes during the callback.
 
 Primary API areas:
 
+- `program::ExecutableProgram`
+- `trace::BorrowedTrace`
 - `trace::BorrowedTraceEvent`
-- `trace::BorrowedTraceEffect`
+- `inspect::{RewriteRuleView, ReturnRuleView}`
 - `trace::RuntimeStateView`
 - `error::TracedRunError`
 
-This tracing layer does not materialize owned event snapshots. Copy bytes
-explicitly only when the host truly needs to retain them.
+`BorrowedTraceEvent::{Initial, Rewritten, Returned}` separates the initial
+state, committed rewrites, and committed returns. `Rewritten` carries only a
+`RewriteRuleView` and post-rewrite state; `Returned` carries only a
+`ReturnRuleView` and return output. This tracing layer does not materialize
+owned event snapshots. Copy bytes explicitly only when the host truly needs to
+retain them.
 
 ## Retain Trace Event Bytes
 
-Use `Program::run_with_trace_snapshots` when the host needs owned trace events.
+Use `ExecutableProgram::trace(admitted, SnapshotTrace::<T, _>::new(callback))`
+when the host needs owned trace event bytes.
 
 Primary API areas:
 
 - `limits::TraceSnapshotByteLimit`
+- `trace::SnapshotTrace`
 - `trace::TraceSnapshotEvent`
-- `trace::TraceSnapshotEffect`
+- `inspect::{RewriteRuleView, ReturnRuleView}`
 - `error::TraceSnapshotRunError`
 
-Snapshot limits are separate from runtime limits because trace materialization
-is outside interpreter execution.
+`TraceSnapshotEvent::{Initial, Rewritten, Returned}` preserves the same exact
+outcome provenance as borrowed tracing while materializing state or return
+bytes. Snapshot limits are separate from runtime limits because trace
+materialization is outside interpreter execution.
 
 ## Inspect Parsed Rules
 
-Use `Program::rules` when the host needs structured rule data without retaining
-a second source string.
+Use `ExecutableProgram::rules` or `EmptyProgram::rules` when the host needs
+structured rule data without retaining a second source string.
 
 Primary API areas:
 
 - `inspect::RuleView`
-- `inspect::RuleAction`
+- `inspect::{RewriteRuleView, ReturnRuleView}`
+- `inspect::RewriteActionView`
 - `inspect::PayloadView`
-- `inspect::{RuleRepeat, RuleAnchor}`
+- `inspect::RuleAnchor`
 
 Use `RuleView::canonical_source` when a host needs compact source derived from
 the parsed rule structure. That call materializes owned bytes explicitly;
-borrowed rule and payload views do not allocate by themselves.
+borrowed rule and payload views do not allocate by themselves. General
+`RuleView` remains the program-inspection and miss-reporting surface; successful
+rewrite and return outcomes expose `RewriteRuleView` and `ReturnRuleView`
+respectively.
 
 ## Handle Errors By Domain
 
